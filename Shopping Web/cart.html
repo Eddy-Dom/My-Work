@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Your Cart</title>
+
+<style>
+body{
+  font-family:Arial;
+  padding:20px;
+}
+
+.top-bar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.back{
+  font-size:20px;
+  cursor:pointer;
+}
+
+.container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+
+.card{
+  border:1px solid #ddd;
+  padding:10px;
+  text-align:center;
+}
+
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+}
+
+button{
+  padding:8px;
+  margin-top:5px;
+  border:none;
+  border-radius: 7px 10px;
+  background:red;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover {
+    cursor: pointer;
+}
+
+.total{
+  margin-top:20px;
+  font-size:18px;
+  font-weight:bold;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="top-bar">
+  <div class="back" onclick="goBack()"><=</div>
+  <h2>Your Cart</h2>
+</div>
+
+<div class="container" id="cartContainer"></div>
+
+<div class="total">
+  Total: $<span id="totalPrice">0</span>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function displayCart(){
+  const container = document.getElementById("cartContainer");
+  const totalPrice = document.getElementById("totalPrice");
+
+  container.innerHTML = "";
+  let total = 0;
+
+  cart.forEach((item, index) => {
+    container.innerHTML += `
+      <div class="card">
+        <img src="${item.img}">
+        <h4>${item.name}</h4>
+        <p>$${item.price}</p>
+        <button onclick="removeItem(${index})">Remove</button>
+      </div>
+    `;
+    total += item.price;
+  });
+
+  totalPrice.textContent = total;
+}
+
+function removeItem(index){
+  cart.splice(index, 1);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  displayCart();
+}
+
+function goBack(){
+  window.location.href = "index.html";
+}
+
+displayCart();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Shop</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+  <header>
+    <h2>Eddie's Shopping App^</h2>
+    <div class="cart-btn" onclick="goToCart()">Cart (<span id="cartCount">0</span>)</div>
+  </header>
+
+  <div class="search-bar">
+   <input type="text" id="searchInput" placeholder="Search products..." onkeyup="searchItems()">
+  </div>
+
+  <div class="hero" id="hero"></div>
+
+  <div class="main">
+
+  <div class="filters">
+    <button onclick="filterItems('all')">All</button>
+    <button onclick="filterItems('phone')">Phones</button>
+    <button onclick="filterItems('accessories')">Accessories</button>
+    <button onclick="filterItems('shoes')">Shoes</button>
+    <button onclick="filterItems('clothes')">Clothes</button>
+    <button onclick="filterItems('watch')">Watches</button>
+  </div>
+
+  <div class="container" id="productContainer"></div>
+
+</div>
+
+<script>
+const products = [
+    {name:"iPhone", category:"phone", price:500, img:"./images/phone 1.jpg"},
+    {name:"Samsung", category:"phone", price:400, img:"./images/phone 2.jpg"},
+    {name:"Headset", category:"accessories", price:50, img:"./images/headset 2.jpg"},
+    {name:"Sneakers", category:"shoes", price:80, img:"./images/shoe 2.jpg"},
+    {name:"T-Shirt", category:"clothes", price:25, img:"./images/shirt 2.jpg"},
+    {name:"Watch", category:"watch", price:120, img:"./images/watch 1.jpg"}
+];
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function displayProducts(list){
+    const container = document.getElementById("productContainer");
+    container.innerHTML = "";
+
+    list.forEach((item, index)=>{
+        container.innerHTML += `
+        <div class="card">
+            <img src="${item.img}">
+            <h4>${item.name}</h4>
+            <p>$${item.price}</p>
+            <button class="addBtn" onclick="addToCart(${index})">Add to Cart</button>
+        </div>`;
+    });
+}
+
+function filterItems(category){
+    if(category === 'all'){
+        displayProducts(products);
+    } else {
+        const filtered = products.filter(p => p.category === category);
+        displayProducts(filtered);
+    }
+}
+
+function searchItems(){
+    const value = document.getElementById("searchInput").value.toLowerCase();
+    const filtered = products.filter(p => p.name.toLowerCase().includes(value));
+    displayProducts(filtered);
+}
+
+function addToCart(index){
+    cart.push(products[index]);
+    localStorage.setItem("cart", JSON.stringify(cart));
+    updateCartCount();
+}
+
+function updateCartCount(){
+    document.getElementById("cartCount").textContent = cart.length;
+}
+
+function goToCart(){
+    window.location.href = "cart.html";
+}
+
+// HERO IMAGE SLIDER
+const images = [
+  './images/shop-1.jpg',
+  './images/shop-2.jpg',
+  './images/shop-3.jpg',
+  './images/shop-4.jpg',
+  './images/shop-5.jpg',
+  './images/shop-6.jpg',
+];
+
+let currentIndex = 0;
+
+function changeBackground() {
+  document.getElementById("hero").style.backgroundImage = `url(${images[currentIndex]})`;
+  currentIndex = (currentIndex + 1) % images.length;
+}
+
+setInterval(changeBackground, 5000);
+window.onload = function(){
+  changeBackground();
+  updateCartCount();
+  displayProducts(products);
+}
+
+</script>
+
+</body>
+</html>
+
+

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+    
+</head>
+<body>
+<div class="container">
+
+<h2>My To Do List</h2>
+
+<input type="text" id="taskInput" placeholder="Enter new task">
+<button onclick="addTask()" class="add">Add</button>
+
+<ul id="taskList"></ul>
+
+</div>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", loadTasks);
+
+function addTask(){
+
+    const input = document.getElementById("taskInput");
+    const taskText = input.value;
+
+    if(taskText === ""){
+        alert("Please enter a task");
+        return;
+    }
+
+    const li = document.createElement("li");
+
+    li.innerHTML = `
+        <span class="task-text">${taskText}</span>
+
+        <div class="butt">
+            <input type="checkbox" onclick="tickTask(this)">
+            <button class="edit" onclick="editTask(this)">Edit</button>
+            <button class="delete" onclick="deleteTask(this)">Delete</button>
+        </div>
+    `;
+
+    document.getElementById("taskList").appendChild(li);
+
+    input.value = "";
+
+    saveTasks();
+}
+
+function saveTasks(){
+    const tasks = document.getElementById("taskList").innerHTML;
+    localStorage.setItem("tasks", tasks);
+}
+
+function loadTasks(){
+    const savedTasks = localStorage.getItem("tasks");
+    if(savedTasks){
+        document.getElementById("taskList").innerHTML = savedTasks;
+    }
+}
+
+function deleteTask(button){
+    button.parentElement.parentElement.remove();
+    saveTasks();
+}
+
+function editTask(button){
+
+    const li = button.parentElement.parentElement;
+    const span = li.querySelector("span");
+
+    if(button.innerText === "Edit"){
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = span.innerText;
+
+        li.replaceChild(input, span);
+
+        button.innerText = "Save";
+
+    } else {
+
+        const input = li.querySelector("input[type='text']");
+        const newSpan = document.createElement("span");
+
+        newSpan.innerText = input.value;
+
+        li.replaceChild(newSpan, input);
+
+        button.innerText = "Edit";
+    }
+
+    saveTasks();
+
+}
+
+function tickTask(checkbox){
+
+    const li = checkbox.closest("li");
+
+    li.classList.toggle("completed");
+
+    saveTasks();
+}
+
+
+</script>
+</body>
+</html>
